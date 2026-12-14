@@ -44,3 +44,13 @@ def test_dob_is_not_mistaken_for_sort_code():
     result = redact_pii("Please contact me. DOB: 12-34-56 and my email is a@example.com.")
     assert "SORT_CODE" not in result.detected_entity_types
     assert "[DOB_1]" in result.redacted_text
+
+
+def test_contextual_mobile_and_ssn_win_over_generic_digit_patterns():
+    result = redact_pii(
+        "Mobile number is 9999199999. Merchant: AK Supermarket. SSN: 00011-333111."
+    )
+    assert "PHONE" in result.detected_entity_types
+    assert "SSN" in result.detected_entity_types
+    assert "9999199999" not in result.redacted_text
+    assert "00011-333111" not in result.redacted_text

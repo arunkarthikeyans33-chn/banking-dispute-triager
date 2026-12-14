@@ -35,7 +35,7 @@ ACCOUNT_RE = re.compile(
 ROUTING_RE = re.compile(r"\b(?:routing|aba)\s*(?:number|no\.?|#|:)\s*\d{9}\b", re.I)
 SECRET_RE = re.compile(r"\b(?:pin|otp|passcode|password)\s*(?:is|:|=)\s*\S+", re.I)
 MOBILE_CONTEXT_RE = re.compile(
-    r"\b(?:mobile|phone|telephone|cell)\s*(?:number|no\.?|#|:)?\s*[:#-]?\s*[+]?\d[\d -]{6,14}\b", re.I
+    r"\b(?:mobile|phone|telephone|cell)\s*(?:number|no\.?|#|:)?\s*(?:is|:|=)?\s*[:#-]?\s*[+]?\d[\d -]{6,14}\b", re.I
 )
 SSN_CONTEXT_RE = re.compile(
     r"\bssn\s*(?:is|:|#|-)?\s*\d[\d -]{8,12}\b", re.I
@@ -84,9 +84,17 @@ def redact_pii(text: str) -> RedactionResult:
             return
         candidates.append((match.start(), match.end(), entity, replacement or original))
 
-    # Context-rich patterns get first claim on overlapping spans.
+    # Context-rich patterns get first claim on overlapping spans. This is
+    # important because generic ZIP/card shapes can otherwise consume pieces
+    # of a contextual mobile number or SSN before we reach the safer match.
     for match in PATTERNS["DOB"].finditer(text):
         add(match, "DOB")
+    for match in MOBILE_CONTEXT_RE.finditer(text):
+        add(match, "PHONE")
+    for match in SSN_CONTEXT_RE.finditer(text):
+        add(match, "SSN")
+    for match in ACCOUNT_RE.finditer(text):
+        add(match, "BANK_ACCOUNT")
     for entity, pattern in PATTERNS.items():
         if entity == "DOB":
             continue
@@ -94,14 +102,8 @@ def redact_pii(text: str) -> RedactionResult:
             add(match, entity)
     for match in CARD_RE.finditer(text):
         add(match, "CARD")
-    for match in ACCOUNT_RE.finditer(text):
-        add(match, "BANK_ACCOUNT")
     for match in ROUTING_RE.finditer(text):
         add(match, "ROUTING_NUMBER")
-    for match in MOBILE_CONTEXT_RE.finditer(text):
-        add(match, "PHONE")
-    for match in SSN_CONTEXT_RE.finditer(text):
-        add(match, "SSN")
     for match in SECRET_RE.finditer(text):
         add(match, "CREDENTIAL")
 
