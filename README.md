@@ -105,3 +105,8 @@ retry worker are the next milestone.
 
 The response includes the redacted case, detected PII, injection report,
 applied policy rules, regulatory obligations and final human-review decision.
+
+## Author
+
+**Arun Karthikeyan S**  
+Chennai, India

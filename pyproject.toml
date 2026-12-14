@@ -5,6 +5,7 @@ description = "Banking dispute, fraud and compliance triage with deterministic g
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
+authors = [{ name = "Arun Karthikeyan S" }]
 
 dependencies = [
     "fastapi>=0.115",
