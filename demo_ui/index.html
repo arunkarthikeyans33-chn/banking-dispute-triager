@@ -49,6 +49,9 @@
     <details class="details"><summary>Developer details (raw JSON)</summary><pre id="json"></pre></details>
   </section>
 </main>
+<footer style="max-width:1450px;margin:0 auto;padding:0 30px 24px;color:#7c85a6;font-size:12px;text-align:center">
+  Banking Dispute, Fraud &amp; Compliance Triager · Built by Arun Karthikeyan S · Chennai, India
+</footer>
 <script>
 const ids=['s1','s2','s3','s4','s5']; let demoCases=[];
 fetch('/demo/cases').then(r=>r.json()).then(data=>{demoCases=data.cases||[]; const select=document.getElementById('demoCase'); demoCases.forEach(c=>{const option=document.createElement('option'); option.value=c.id; option.textContent=c.title+' · '+c.category; select.appendChild(option)})});
