@@ -30,6 +30,7 @@ htmlcov/
 logs/
 audit_logs/
 data/private/
+linked-in/
 
 # OS / editors
 .DS_Store
