@@ -1,0 +1,19 @@
+# Runtime dependencies. pyproject.toml is the source of truth.
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.7
+pydantic-settings>=2.4
+email-validator>=2.0
+sqlalchemy[asyncio]>=2.0.30
+asyncpg>=0.29
+aiosqlite>=0.20
+alembic>=1.13
+langgraph>=0.2.60
+langchain-core>=0.3
+langchain-openai>=0.2
+httpx>=0.27
+tenacity>=8.3
+tiktoken>=0.7
+structlog>=24.1
+prometheus-client>=0.20
+cryptography>=42

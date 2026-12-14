@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Banking Dispute, Fraud & Compliance Triager</title>
+  <style>
+    *{box-sizing:border-box} :root{--bg:#0f1117;--panel:#1a1d27;--line:#2d3148;--muted:#7c85a6;--text:#e2e8f0;--purple:#a78bfa;--green:#4ade80;--red:#f87171;--amber:#fbbf24}
+    body{margin:0;background:var(--bg);color:var(--text);font:15px 'Segoe UI',system-ui,sans-serif}
+    header{background:var(--panel);border-bottom:1px solid var(--line);padding:16px 30px;display:flex;align-items:center;gap:12px}
+    header h1{font-size:20px;margin:0;color:var(--purple)} header small{color:var(--muted)} .tag{margin-left:auto;color:var(--green);border:1px solid #166534;border-radius:20px;padding:5px 10px;font-size:11px;font-weight:700}
+    main{max-width:1450px;margin:auto;padding:22px 30px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:18px}
+    .title{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:700;margin-bottom:14px}
+    .input-grid{display:grid;grid-template-columns:1fr 240px;gap:18px} textarea,select{width:100%;background:#0f1117;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:12px;font:inherit} textarea{height:130px;resize:vertical}
+    label{display:block;color:var(--muted);font-size:12px;margin:0 0 7px} select{margin-bottom:13px} button{border:0;border-radius:7px;background:#6366f1;color:white;padding:11px 18px;font-weight:700;cursor:pointer;width:100%} button:hover{background:#7c3aed} button:disabled{opacity:.5}
+    .pipeline{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.step{background:#0f1117;border:1px solid var(--line);border-radius:9px;padding:14px;min-height:108px;position:relative}.step:after{content:'→';position:absolute;right:-16px;top:38px;color:#6366f1;font-size:20px}.step:last-child:after{display:none}
+    .step-num{font-size:11px;color:#6366f1;font-weight:700}.step h3{font-size:14px;margin:8px 0 5px}.step p{font-size:12px;color:var(--muted);margin:0;line-height:1.4}.step.active{border-color:#818cf8;box-shadow:0 0 18px #6366f133}.step.done{border-color:#166534}.step.done .step-num{color:var(--green)}.step.blocked{border-color:#991b1b}.step.blocked .step-num{color:var(--red)}
+    .results{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:14px}.card{background:#0f1117;border:1px solid var(--line);border-radius:9px;padding:16px}.card h3{font-size:13px;margin:0 0 14px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}.big{font-size:23px;font-weight:700;color:var(--purple)}.row{display:flex;justify-content:space-between;border-bottom:1px solid #202638;padding:8px 0;gap:12px}.row span:first-child{color:var(--muted)}.good{color:var(--green)}.danger{color:var(--red)}.warn{color:var(--amber)}
+    .rule{padding:9px 0;border-bottom:1px solid #202638;font-size:13px}.rule b{color:var(--green);margin-right:8px}.obligation{background:#192a33;border-left:3px solid var(--amber);padding:10px;margin:8px 0;font-size:13px}.empty{color:var(--muted);font-size:13px}.details{margin-top:16px}.details summary{cursor:pointer;color:var(--muted);font-size:12px}.details pre{white-space:pre-wrap;overflow:auto;color:#b9f4dc;font-size:12px}
+    .error{background:#351b24;border:1px solid #991b1b;color:#fecaca;padding:12px;border-radius:8px;margin-top:12px}
+    @media(max-width:900px){.input-grid,.results{grid-template-columns:1fr}.pipeline{grid-template-columns:1fr}.step:after{display:none}}
+  </style>
+</head>
+<body>
+<header><h1>Banking Dispute, Fraud & Compliance Triager</h1><small>LLM assessment with deterministic safety controls</small><span class="tag">GUARDRAILS ENABLED</span></header>
+<main>
+  <section class="panel">
+    <div class="title">1 · Submit customer case</div>
+    <div class="input-grid">
+      <div><label for="demoCase">Prebuilt test case</label><select id="demoCase" onchange="loadCase(this.value)"><option value="">Choose a category…</option></select><label for="case">Customer submission</label><textarea id="case">I do not recognize a $1240 card transaction from Acme. Please investigate.</textarea></div>
+      <div><label for="jurisdiction">Jurisdiction</label><select id="jurisdiction"><option>US</option><option>UK</option><option>EU</option></select><label for="provider">LLM provider</label><select id="provider"><option>openrouter</option><option>groq</option></select><button id="run" onclick="runTriage()">Run triage</button></div>
+    </div><div id="error"></div>
+  </section>
+  <section class="panel"><div class="title">2 · Live processing pipeline</div>
+    <div class="pipeline">
+      <div class="step" id="s1"><div class="step-num">STEP 01</div><h3>PII Redaction</h3><p>Mask cards, accounts, emails and credentials before external calls.</p></div>
+      <div class="step" id="s2"><div class="step-num">STEP 02</div><h3>Injection Defense</h3><p>Detect instruction hijacking and policy bypass attempts.</p></div>
+      <div class="step" id="s3"><div class="step-num">STEP 03</div><h3>LLM Assessment</h3><p>Classify issue, desk, amount, confidence and sentiment.</p></div>
+      <div class="step" id="s4"><div class="step-num">STEP 04</div><h3>Policy Engine</h3><p>Apply jurisdiction rules. Safeguards can only increase.</p></div>
+      <div class="step" id="s5"><div class="step-num">STEP 05</div><h3>Final Decision</h3><p>Show routing, obligations and human-review requirement.</p></div>
+    </div>
+  </section>
+  <section class="panel" id="results" style="display:none"><div class="title">3 · Explainable decision</div>
+    <div class="results">
+      <div class="card"><h3>Final routing</h3><div class="big" id="category">—</div><div class="row"><span>Assigned desk</span><strong id="desk">—</strong></div><div class="row"><span>Priority</span><strong id="priority">—</strong></div><div class="row"><span>Confidence</span><strong id="confidence">—</strong></div><div class="row"><span>Sentiment</span><strong id="sentiment">—</strong></div><div class="row"><span>Human review</span><strong id="review">—</strong></div><div id="pipelineError" class="error" style="display:none"></div></div>
+      <div class="card"><h3>Guardrail trace</h3><div class="row"><span>PII found</span><strong id="pii">—</strong></div><div class="row"><span>Injection status</span><strong id="injection">—</strong></div><div class="row"><span>Redacted case</span></div><div id="redacted" class="empty">—</div><div id="rules"></div></div>
+      <div class="card"><h3>Regulatory obligations</h3><div id="obligations" class="empty">No obligations</div><div class="row"><span>Jurisdiction</span><strong id="jurisdictionOut">—</strong></div><div class="row"><span>Regulations</span><strong id="regulations">—</strong></div></div>
+    </div>
+    <details class="details"><summary>Developer details (raw JSON)</summary><pre id="json"></pre></details>
+  </section>
+</main>
+<script>
+const ids=['s1','s2','s3','s4','s5']; let demoCases=[];
+fetch('/demo/cases').then(r=>r.json()).then(data=>{demoCases=data.cases||[]; const select=document.getElementById('demoCase'); demoCases.forEach(c=>{const option=document.createElement('option'); option.value=c.id; option.textContent=c.title+' · '+c.category; select.appendChild(option)})});
+function loadCase(id){const item=demoCases.find(c=>c.id===id); if(!item)return; document.getElementById('case').value=item.message; document.getElementById('jurisdiction').value=item.jurisdiction;}
+function pipeline(step,status='active'){ids.forEach((id,i)=>{const el=document.getElementById(id);el.className='step '+(i<step?'done':i===step?'active':'')});}
+async function runTriage(){
+  const btn=document.getElementById('run'), error=document.getElementById('error'); btn.disabled=true; error.innerHTML=''; document.getElementById('results').style.display='none'; pipeline(0);
+  try{
+    await new Promise(r=>setTimeout(r,250)); pipeline(1); await new Promise(r=>setTimeout(r,250)); pipeline(2);
+    const res=await fetch('/triage',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({case_text:document.getElementById('case').value,jurisdiction:document.getElementById('jurisdiction').value,provider:document.getElementById('provider').value})});
+    const d=await res.json(); if(!res.ok) throw new Error(d.detail||'Triage failed');
+    pipeline(4); render(d); document.getElementById('results').style.display='block';
+  }catch(e){error.innerHTML='<div class="error">'+e.message+'</div>'; ids.forEach(id=>document.getElementById(id).className='step blocked')}
+  finally{btn.disabled=false}
+}
+function render(d){
+  document.getElementById('category').textContent=d.issue_category.replaceAll('_',' '); document.getElementById('desk').textContent=d.assigned_desk.replaceAll('_',' '); document.getElementById('priority').textContent=d.priority.toUpperCase(); document.getElementById('confidence').textContent=Math.round(d.confidence_score*100)+'%'; document.getElementById('sentiment').textContent=d.user_sentiment; const review=document.getElementById('review'); review.textContent=d.requires_human_review?'REQUIRED':'Not required'; review.className=d.requires_human_review?'danger':'good'; const pipelineError=document.getElementById('pipelineError'); if(d.pipeline_error){pipelineError.textContent='Fallback: '+d.pipeline_error; pipelineError.style.display='block';}
+  document.getElementById('pii').textContent=d.pii_detected?(d.detected_pii_types.join(', ')):'None'; document.getElementById('redacted').textContent=d.redacted_case||'—'; const inj=document.getElementById('injection'); const guardStatus=d.injection_report?.status; inj.textContent=guardStatus==='guard_unavailable'?'GUARD UNAVAILABLE':d.injection_blocked?'ATTACK BLOCKED':'Passed'; inj.className=guardStatus==='guard_unavailable'?'warn':d.injection_blocked?'danger':'good';
+  document.getElementById('jurisdictionOut').textContent=d.jurisdiction; document.getElementById('regulations').textContent=d.regulations?.join(', ')||'None'; document.getElementById('json').textContent=JSON.stringify(d,null,2);
+  document.getElementById('rules').innerHTML=(d.applied_rules||[]).filter(r=>r.outcome==='applied').map(r=>'<div class="rule"><b>'+r.rule_id+'</b>'+r.reason+'</div>').join('')||'<p class="empty">No policy escalations</p>';
+  document.getElementById('obligations').innerHTML=(d.obligations||[]).map(o=>'<div class="obligation"><b>'+o.label+'</b><br>'+o.citation+' · '+(o.deadline_days??'—')+' '+(o.business_days?'business days':'days')+'</div>').join('')||'No obligations';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+"""Deterministic prompt-injection screening."""
